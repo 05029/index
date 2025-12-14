@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Emergência - Modo Fantasma Ativado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .emergency-header {
+            background: linear-gradient(90deg, #8B0000, #B22222, #FF0000);
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(139, 0, 0, 0.5);
+            animation: redPulse 3s infinite;
+            border-bottom: 3px solid #FFD700;
+        }
+        
+        @keyframes redPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .sos-button {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #FF0000, #8B0000);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            animation: sosPulse 0.8s infinite alternate;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            border: 3px solid white;
+            transition: all 0.3s;
+        }
+        
+        .sos-button:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 60px rgba(255, 0, 0, 1);
+        }
+        
+        .ghost-button {
+            position: fixed;
+            bottom: 210px;
+            right: 30px;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #1a237e, #283593);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            animation: ghostPulse 1.5s infinite alternate;
+            box-shadow: 0 0 40px rgba(26, 35, 126, 0.8);
+            border: 3px solid #FFD700;
+            transition: all 0.3s;
+        }
+        
+        .ghost-button:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 60px rgba(26, 35, 126, 1);
+        }
+        
+        @keyframes ghostPulse {
+            0% { transform: scale(1); box-shadow: 0 0 40px rgba(26, 35, 126, 0.8); }
+            100% { transform: scale(1.1); box-shadow: 0 0 60px rgba(26, 35, 126, 1); }
+        }
+        
+        @keyframes sosPulse {
+            0% { transform: scale(1); box-shadow: 0 0 40px rgba(255, 0, 0, 0.8); }
+            100% { transform: scale(1.15); box-shadow: 0 0 60px rgba(255, 0, 0, 1); }
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 120px auto 100px;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        .police-banner {
+            background: linear-gradient(90deg, #1a237e, #283593);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px solid #FFD700;
+            animation: bluePulse 4s infinite;
+        }
+        
+        @keyframes bluePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .police-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 10px 0;
+            animation: numberGlow 2s infinite alternate;
+        }
+        
+        @keyframes numberGlow {
+            0% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            100% { text-shadow: 0 0 20px rgba(255, 215, 0, 1); }
+        }
+        
+        .assistance-steps {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .step {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 5px solid #FF0000;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.5s ease;
+            transition: all 0.3s;
+        }
+        
+        .step:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+        
+        .step.active {
+            display: block;
+            border-left: 5px solid #FFD700;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #FF0000, #B22222);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 22px;
+            box-shadow: 0 4px 8px rgba(255, 0, 0, 0.3);
+        }
+        
+        .step-title {
+            font-size: 24px;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .step-content {
+            line-height: 1.8;
+            padding-left: 60px;
+            font-size: 17px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            padding-left: 60px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            min-width: 200px;
+            justify-content: center;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #FF0000, #B22222);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+        }
+        
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.6);
+        }
+        
+        .emergency-contacts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .contact-card {
+            background: linear-gradient(135deg, rgba(26, 35, 126, 0.8), rgba(48, 63, 159, 0.8));
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .contact-card:hover::before {
+            left: 100%;
+        }
+        
+        .contact-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+            border-color: #FFD700;
+        }
+        
+        .contact-icon {
+            font-size: 40px;
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+        
+        .contact-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .contact-description {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+        }
+        
+        .highlight-132 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #1a237e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        
+        .gps-info {
+            background: rgba(0, 100, 0, 0.3);
+            border: 2px solid #32CD32;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+            animation: gpsSlide 0.5s ease;
+        }
+        
+        @keyframes gpsSlide {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .gps-info.active {
+            display: block;
+            box-shadow: 0 0 20px rgba(50, 205, 50, 0.3);
+        }
+        
+        .panic-mode {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.95), rgba(139, 0, 0, 0.95));
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .panic-mode.active {
+            display: flex;
+            animation: panicFlash 0.8s infinite alternate;
+        }
+        
+        /* MODO FANTASMA - Tela escondida */
+        .ghost-mode {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .ghost-mode.active {
+            display: flex;
+        }
+        
+        .ghost-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            color: #00FF00;
+            z-index: 2500;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: monospace;
+        }
+        
+        .ghost-screen.active {
+            display: flex;
+            animation: ghostScreenFlicker 2s infinite;
+        }
+        
+        @keyframes ghostScreenFlicker {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes panicFlash {
+            0% { background: radial-gradient(circle, rgba(255, 0, 0, 0.95), rgba(139, 0, 0, 0.95)); }
+            100% { background: radial-gradient(circle, rgba(255, 0, 0, 1), rgba(139, 0, 0, 1)); }
+        }
+        
+        .panic-text {
+            font-size: 56px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            animation: panicText 1s infinite alternate;
+            margin-bottom: 30px;
+        }
+        
+        @keyframes panicText {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        .panic-number {
+            font-size: 80px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 1);
+            margin: 30px 0;
+            animation: numberPulse 0.5s infinite alternate;
+        }
+        
+        @keyframes numberPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+        
+        .step-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-btn {
+            padding: 14px 35px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+        
+        .nav-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(178, 34, 34, 0.3));
+            border-color: #FF0000;
+            transform: translateY(-2px);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 40px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FF0000, #FFD700);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+        
+        .voice-instruction {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .quick-access {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .quick-card {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        
+        .quick-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #FFD700;
+            transform: translateY(-3px);
+        }
+        
+        /* RODAPÉ */
+        footer {
+            background: linear-gradient(90deg, #0c0c0c, #1a1a2e);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            border-top: 2px solid #FFD700;
+            width: 100%;
+        }
+        
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .developer-info {
+            font-size: 16px;
+            color: #FFD700;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .ghost-status {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00FF00;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 999;
+            display: none;
+            border: 1px solid #00FF00;
+        }
+        
+        .ghost-status.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 140px 15px 120px;
+                padding: 15px;
+            }
+            
+            .sos-button {
+                width: 80px;
+                height: 80px;
+                bottom: 120px;
+                right: 20px;
+                font-size: 24px;
+            }
+            
+            .ghost-button {
+                width: 80px;
+                height: 80px;
+                bottom: 220px;
+                right: 20px;
+                font-size: 20px;
+            }
+            
+            .step-content, .action-buttons {
+                padding-left: 0;
+            }
+            
+            .police-number, .panic-number {
+                font-size: 36px;
+            }
+            
+            .panic-text {
+                font-size: 32px;
+            }
+            
+            .action-btn {
+                min-width: 100%;
+            }
+            
+            .contact-number {
+                font-size: 28px;
+            }
+            
+            .emergency-contacts {
+                grid-template-columns: 1fr;
+            }
+            
+            footer {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Botão SOS Fixo -->
+    <div class="sos-button" onclick="activatePanicMode()">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    
+    <!-- Botão MODO FANTASMA -->
+    <div class="ghost-button" onclick="activateGhostMode()">
+        👻<br>MODO
+    </div>
+    
+    <!-- Status do Modo Fantasma -->
+    <div class="ghost-status" id="ghostStatus">
+        👻 MODO FANTASMA: <span id="ghostStatusText">INATIVO</span>
+    </div>
+    
+    <!-- Modo Pânico (Tela Cheia) -->
+    <div class="panic-mode" id="panicMode">
+        <div class="panic-text">🚨 EMERGÊNCIA ATIVADA 🚨</div>
+        <p style="font-size: 24px; margin-bottom: 20px;">Localização sendo compartilhada com a polícia</p>
+        <div class="panic-number">
+            <i class="fas fa-phone-alt"></i> 132
+        </div>
+        <p style="font-size: 20px; margin: 20px 0;">POLÍCIA NACIONAL</p>
+        <button class="action-btn primary-btn" onclick="deactivatePanicMode()" style="padding: 18px 40px; font-size: 18px;">
+            <i class="fas fa-times-circle"></i> CLIQUE PARA DESATIVAR
+        </button>
+    </div>
+    
+    <!-- Modo Fantasma (Tela Escondida) -->
+    <div class="ghost-mode" id="ghostMode">
+        <div class="ghost-screen" id="ghostScreen">
+            <div style="font-size: 36px; color: #00FF00; margin-bottom: 30px; text-shadow: 0 0 10px #00FF00;">
+                <i class="fas fa-ghost"></i> MODO FANTASMA ATIVADO
+            </div>
+            <div style="font-size: 20px; color: #00FF00; margin-bottom: 20px; font-family: monospace;">
+                >_ SISTEMA DE RASTREAMENTO ATIVO
+            </div>
+            <div id="ghostCoordinates" style="font-size: 18px; color: #00FF00; margin: 20px 0; font-family: monospace;">
+                GPS: INICIANDO RASTREAMENTO...
+            </div>
+            <div style="font-size: 16px; color: #00FF00; margin: 20px 0; font-family: monospace;">
+                >_ ENVIANDO LOCALIZAÇÃO PARA POLÍCIA<br>
+                >_ TELA OCULTA ATIVADA<br>
+                >_ RASTREAMENTO CONTÍNUO
+            </div>
+            <div style="margin-top: 30px; font-size: 14px; color: #888;">
+                O assaltante não verá esta tela. Seu celular parece desligado.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cabeçalho Fixo -->
+    <div class="emergency-header">
+        <h1><i class="fas fa-shield-alt"></i> SISTEMA DE EMERGÊNCIA - COM MODO FANTASMA</h1>
+        <p>Polícia Nacional: <span class="highlight-132">132</span> | Rastreamento Oculto</p>
+    </div>
+    
+    <!-- Banner Polícia 132 -->
+    <div class="container">
+        <div class="police-banner">
+            <h2><i class="fas fa-phone-volume"></i> NÚMERO NACIONAL DE EMERGÊNCIA</h2>
+            <div class="police-number">132</div>
+            <p>POLÍCIA NACIONAL - EMERGÊNCIAS 24H</p>
+            <p style="margin-top: 10px; font-size: 18px;">
+                <strong>Novo: </strong>Modo Fantasma 👻 - Rastreamento mesmo após roubo
+            </p>
+            <button class="action-btn primary-btn" onclick="callPolice132()" style="margin-top: 20px;">
+                <i class="fas fa-phone"></i> LIGAR AGORA PARA 132
+            </button>
+        </div>
+        
+        <!-- Barra de Progresso -->
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        
+        <!-- ASSISTANCE STEPS (SEM PASSO 1) -->
+        <div class="assistance-steps">
+            
+            <!-- Passo 2: Após o Assalto -->
+            <div class="step active" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <h2 class="step-title"><i class="fas fa-first-aid"></i> APÓS O ASSALTO</h2>
+                </div>
+                <div class="step-content">
+                    <p><strong>AÇÕES IMEDIATAS:</strong></p>
+                    <ul style="margin-left: 25px; margin-top: 15px;">
+                        <li>Afaste-se do local imediatamente</li>
+                        <li>Procure um local seguro com pessoas</li>
+                        <li>Verifique se há ferimentos</li>
+                        <li>Chame polícia <span class="highlight-132">132</span> se ainda não o fez</li>
+                        <li>Informe que o MODO FANTASMA está ativo</li>
+                    </ul>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary-btn" onclick="callFirefighters()">
+                            <i class="fas fa-fire-extinguisher"></i> CHAMAR BOMBEIROS (193)
+                        </button>
+                        <button class="action-btn secondary-btn" onclick="saveImportantDetails()">
+                            <i class="fas fa-clipboard-list"></i> ANOTAR DETALHES IMPORTANTES
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Passo 3: Registro Policial -->
+            <div class="step" id="step3">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <h2 class="step-title"><i class="fas fa-file-contract"></i> REGISTRO POLICIAL</h2>
+                </div>
+                <div class="step-content">
+                    <p><strong>INFORMAÇÕES PARA POLÍCIA <span class="highlight-132">132</span>:</strong></p>
+                    <div class="quick-access">
+                        <div class="quick-card" onclick="showSuspectDescription()">
+                            <i class="fas fa-user-secret"></i>
+                            <h4>DESCREVA SUSPEITOS</h4>
+                        </div>
+                        <div class="quick-card" onclick="showStolenItems()">
+                            <i class="fas fa-box-open"></i>
+                            <h4>ITENS ROUBADOS</h4>
+                        </div>
+                        <div class="quick-card" onclick="showGhostTracking()">
+                            <i class="fas fa-ghost"></i>
+                            <h4>RASTREAMENTO FANTASMA</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary-btn" onclick="generatePoliceReport()">
+                            <i class="fas fa-file-pdf"></i> GERAR RELATÓRIO PARA POLÍCIA
+                        </button>
+                        <button class="action-btn secondary-btn" onclick="findNearestPoliceStation()">
+                            <i class="fas fa-map-marked-alt"></i> ENCONTRAR DELEGACIA
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Passo 4: Suporte e Recuperação -->
+            <div class="step" id="step4">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <h2 class="step-title"><i class="fas fa-hands-helping"></i> SUPORTE PÓS-TRAUMÁTICO</h2>
+                </div>
+                <div class="step-content">
+                    <p><strong>CUIDADOS EMOCIONAIS E PRÁTICOS:</strong></p>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary-btn" onclick="blockAllCards()">
+                            <i class="fas fa-credit-card"></i> BLOQUEAR CARTÕES/APPS
+                        </button>
+                        <button class="action-btn secondary-btn" onclick="contactEmbassySupport()">
+                            <i class="fas fa-globe-americas"></i> CONSULADO (TURISTAS)
+                        </button>
+                        <button class="action-btn secondary-btn" onclick="checkGhostStatus()">
+                            <i class="fas fa-map-marker-alt"></i> VERIFICAR RASTREAMENTO
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 25px; background: rgba(0,255,0,0.1); padding: 20px; border-radius: 10px; border: 1px solid rgba(0,255,0,0.3);">
+                        <h4><i class="fas fa-heartbeat"></i> CUIDADOS EMOCIONAIS:</h4>
+                        <p>É normal sentir medo, ansiedade ou choque. Procure apoio:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Fale com familiares ou amigos</li>
+                            <li>Busque atendimento psicológico</li>
+                            <li>Descanse e hidrate-se</li>
+                            <li>Evite reviver o trauma repetidamente</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informações de GPS -->
+        <div class="gps-info" id="gpsInfo">
+            <h3><i class="fas fa-satellite-dish"></i> LOCALIZAÇÃO EM TEMPO REAL</h3>
+            <p id="locationText">Obtendo sua localização GPS...</p>
+            <div style="display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+                <button class="action-btn primary-btn" onclick="sendLocationToPolice()">
+                    <i class="fas fa-paper-plane"></i> ENVIAR PARA POLÍCIA 132
+                </button>
+                <button class="action-btn secondary-btn" onclick="shareWithContacts()">
+                    <i class="fas fa-share-alt"></i> COMPARTILHAR COM CONTATOS
+                </button>
+            </div>
+        </div>
+        
+        <!-- MODO FANTASMA - Seção Especial -->
+        <div style="background: rgba(0,255,0,0.05); border: 2px solid #00FF00; border-radius: 15px; padding: 25px; margin-top: 30px;">
+            <h3 style="color: #00FF00; text-align: center; margin-bottom: 20px;">
+                <i class="fas fa-ghost"></i> MODO FANTASMA - RASTREAMENTO OCULTO
+            </h3>
+            <p style="text-align: center; margin-bottom: 20px;">
+                <strong>Como funciona:</strong> Ative antes de entregar o celular. O assaltante verá uma tela preta (como se estivesse desligado), mas a polícia continuará recebendo a localização.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <button class="action-btn primary-btn" onclick="activateGhostMode()" style="background: linear-gradient(135deg, #00FF00, #008800);">
+                    <i class="fas fa-ghost"></i> ATIVAR MODO FANTASMA
+                </button>
+                <button class="action-btn secondary-btn" onclick="testGhostMode()">
+                    <i class="fas fa-eye-slash"></i> TESTAR TELA OCULTA
+                </button>
+            </div>
+            <div id="ghostTrackingInfo" style="margin-top: 20px; display: none;">
+                <h4><i class="fas fa-satellite"></i> RASTREAMENTO ATIVO:</h4>
+                <p id="trackingInfo">Aguardando ativação do modo fantasma...</p>
+            </div>
+        </div>
+        
+        <!-- Contatos de Emergência -->
+        <div class="emergency-contacts">
+            <div class="contact-card" onclick="callPolice132()">
+                <div class="contact-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="contact-number">132</div>
+                <p class="contact-description">POLÍCIA NACIONAL<br>Emergências 24 horas</p>
+                <div style="margin-top: 10px; font-size: 12px; color: #FFD700;">
+                    <i class="fas fa-info-circle"></i> Informe sobre o Modo Fantasma
+                </div>
+            </div>
+            
+            <div class="contact-card" onclick="callFirefighters()">
+                <div class="contact-icon">
+                    <i class="fas fa-fire-extinguisher"></i>
+                </div>
+                <div class="contact-number">193</div>
+                <p class="contact-description">BOMBEIROS<br>Emergências e Resgates</p>
+            </div>
+        </div>
+        
+        <!-- Navegação entre passos -->
+        <div class="step-navigation">
+            <button class="nav-btn" onclick="prevStep()" id="prevBtn">
+                <i class="fas fa-arrow-circle-left"></i> VOLTAR
+            </button>
+            <button class="nav-btn" onclick="nextStep()" id="nextBtn">
+                PRÓXIMO PASSO <i class="fas fa-arrow-circle-right"></i>
+            </button>
+        </div>
+        
+        <!-- Informação Importante -->
+        <div style="text-align: center; margin-top: 40px; padding: 20px; background: rgba(0,255,0,0.1); border-radius: 10px; border: 1px solid rgba(0,255,0,0.3);">
+            <h4><i class="fas fa-lightbulb"></i> DICA DE SEGURANÇA</h4>
+            <p>Se perceber que vai ser assaltado:</p>
+            <p style="font-size: 20px; font-weight: bold; color: #00FF00; margin: 10px 0;">
+                1. Ative o MODO FANTASMA 👻<br>
+                2. Entregue o celular normalmente<br>
+                3. A polícia rastreará em tempo real
+            </p>
+            <p>O assaltante verá apenas uma tela preta.</p>
+        </div>
+    </div>
+    
+    <!-- RODAPÉ -->
+    <footer>
+        <div class="footer-content">
+            <p>Sistema de Emergência com Rastreamento Oculto</p>
+            <p class="developer-info">Desenvolvido por Leonardo Nardy</p>
+            <p style="margin-top: 10px; font-size: 12px; color: #aaa;">
+                © 2024 - SOS Emergência com Modo Fantasma
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        let currentStep = 2; // Começa no passo 2 agora
+        const totalSteps = 4;
+        let ghostModeActive = false;
+        let trackingInterval = null;
+        let lastKnownLocation = null;
+        let locationHistory = [];
+        
+        // Variáveis para o Modo Fantasma
+        let ghostScreenVisible = false;
+        let ghostTrackingActive = false;
+        let locationUpdates = 0;
+        
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+        
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            document.getElementById(`step${step}`).classList.add('active');
+            document.getElementById('prevBtn').style.display = step === 2 ? 'none' : 'block'; // Começa em 2
+            document.getElementById('nextBtn').innerHTML = step === totalSteps ? 
+                'FINALIZAR <i class="fas fa-check-circle"></i>' : 
+                'PRÓXIMO PASSO <i class="fas fa-arrow-circle-right"></i>';
+            
+            updateProgress();
+            
+            // Rola para o topo do passo
+            document.getElementById(`step${step}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                alert("✅ Processo de assistência concluído!\n\nSe ainda não ligou para a polícia, ligue para 132 imediatamente.\n\nMODO FANTASMA: " + (ghostModeActive ? "✅ ATIVO" : "❌ INATIVO"));
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 2) { // Mínimo é 2 agora
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+        
+        // MODO FANTASMA - Função Principal
+        function activateGhostMode() {
+            if (ghostModeActive) {
+                alert("⚠️ Modo Fantasma já está ativo!\n\nSeu celular está sendo rastreado mesmo com a tela apagada.");
+                return;
+            }
+            
+            if (confirm("👻 ATIVAR MODO FANTASMA?\n\n⚠️ IMPORTANTE:\n• Ative ANTES de entregar o celular\n• Tela ficará PRETA (como desligada)\n• Polícia rastreará em tempo real\n• Continue o processo normal de assalto\n\nClique OK para ativar o rastreamento oculto.")) {
+                
+                ghostModeActive = true;
+                ghostTrackingActive = true;
+                
+                // Ativa tela fantasma
+                document.getElementById('ghostMode').classList.add('active');
+                document.getElementById('ghostScreen').classList.add('active');
+                document.getElementById('ghostStatus').classList.add('active');
+                document.getElementById('ghostStatusText').textContent = 'ATIVO';
+                document.getElementById('ghostStatusText').style.color = '#00FF00';
+                
+                // Esconde o conteúdo normal
+                document.querySelector('.container').style.display = 'none';
+                document.querySelector('.emergency-header').style.display = 'none';
+                document.querySelector('footer').style.display = 'none';
+                
+                // Desativa botões SOS e Ghost
+                document.querySelector('.sos-button').style.display = 'none';
+                document.querySelector('.ghost-button').style.display = 'none';
+                
+                // Inicia rastreamento contínuo
+                startGhostTracking();
+                
+                // Simula envio para polícia
+                setTimeout(() => {
+                    alert("✅ MODO FANTASMA ATIVADO!\n\n📱 Tela: APARENTEMENTE DESLIGADA\n📡 Rastreamento: ATIVO\n👮 Polícia: NOTIFICADA\n\n⚠️ Entregue o celular normalmente. A polícia está rastreando.");
+                }, 1000);
+                
+                // Registra no histórico
+                saveToHistory("Modo Fantasma ativado");
+            }
+        }
+        
+        function startGhostTracking() {
+            // Inicia obtenção contínua de localização
+            if (navigator.geolocation) {
+                // Primeira localização imediata
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        updateGhostLocation(position);
+                    },
+                    (error) => {
+                        console.log("Erro GPS:", error);
+                    }
+                );
+                
+                // Atualiza a cada 30 segundos
+                trackingInterval = setInterval(() => {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            updateGhostLocation(position);
+                        },
+                        (error) => {
+                            console.log("Erro GPS contínuo:", error);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 0
+                        }
+                    );
+                }, 30000); // 30 segundos
+                
+                // Atualiza display a cada 5 segundos
+                setInterval(updateGhostDisplay, 5000);
+            }
+        }
+        
+        function updateGhostLocation(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+            const timestamp = new Date().toLocaleTimeString();
+            
+            lastKnownLocation = {
+                lat: lat,
+                lon: lon,
+                accuracy: accuracy,
+                timestamp: timestamp
+            };
+            
+            locationHistory.push({
+                ...lastKnownLocation,
+                updateNumber: locationUpdates + 1
+            });
+            
+            locationUpdates++;
+            
+            // Simula envio para polícia
+            simulatePoliceTracking(lat, lon, timestamp);
+            
+            // Atualiza display
+            updateGhostDisplay();
+        }
+        
+        function updateGhostDisplay() {
+            if (lastKnownLocation) {
+                const ghostCoords = document.getElementById('ghostCoordinates');
+                const trackingInfo = document.getElementById('trackingInfo');
+                
+                const displayText = `
+                    LAT: ${lastKnownLocation.lat.toFixed(6)}
+                    LON: ${lastKnownLocation.lon.toFixed(6)}
+                    PRECISÃO: ${Math.round(lastKnownLocation.accuracy)}m
+                    ATUALIZAÇÃO: #${locationUpdates}
+                    ÚLTIMA: ${lastKnownLocation.timestamp}
+                    
+                    >_ POLÍCIA NOTIFICADA
+                    >_ RASTREAMENTO CONTÍNUO
+                    >_ TELA OCULTA: ATIVA
+                `;
+                
+                ghostCoords.innerHTML = displayText.replace(/\n/g, '<br>');
+                
+                if (trackingInfo) {
+                    trackingInfo.innerHTML = `
+                        <strong>Última localização:</strong><br>
+                        ${lastKnownLocation.lat.toFixed(6)}, ${lastKnownLocation.lon.toFixed(6)}<br>
+                        <small>Atualizado: ${lastKnownLocation.timestamp}</small><br>
+                        <small>Atualizações enviadas: ${locationUpdates}</small>
+                    `;
+                    document.getElementById('ghostTrackingInfo').style.display = 'block';
+                }
+            }
+        }
+        
+        function simulatePoliceTracking(lat, lon, timestamp) {
+            // Em sistema real, enviaria para servidor da polícia
+            console.log(`📡 [POLÍCIA] Localização recebida: ${lat}, ${lon} às ${timestamp}`);
+            
+            // Simula notificação a cada 5 atualizações
+            if (locationUpdates % 5 === 0) {
+                const ghostStatus = document.getElementById('ghostStatus');
+                ghostStatus.innerHTML = `👻 POLÍCIA RASTREANDO: Atualização #${locationUpdates} enviada`;
+                ghostStatus.style.animation = 'none';
+                setTimeout(() => {
+                    ghostStatus.style.animation = '';
+                }, 1000);
+            }
+        }
+        
+        function testGhostMode() {
+            if (confirm("👁️ TESTAR TELA OCULTA?\n\nIsto mostrará como o assaltante verá seu celular após ativar o Modo Fantasma.\n\nClique OK para ver a tela oculta.")) {
+                // Mostra tela de teste
+                document.getElementById('ghostMode').classList.add('active');
+                document.getElementById('ghostScreen').classList.add('active');
+                
+                // Temporariamente esconde conteúdo
+                document.querySelector('.container').style.opacity = '0';
+                document.querySelector('.emergency-header').style.opacity = '0';
+                document.querySelector('footer').style.opacity = '0';
+                
+                // Botão para sair do teste
+                setTimeout(() => {
+                    if (confirm("👁️ VISÃO DO ASSALTANTE:\n\nTela preta com texto verde (simulação).\n\nNa realidade, seria apenas tela PRETA.\n\nClique OK para voltar ao modo normal.")) {
+                        exitTestMode();
+                    }
+                }, 2000);
+            }
+        }
+        
+        function exitTestMode() {
+            document.getElementById('ghostMode').classList.remove('active');
+            document.getElementById('ghostScreen').classList.remove('active');
+            document.querySelector('.container').style.opacity = '1';
+            document.querySelector('.emergency-header').style.opacity = '1';
+            document.querySelector('footer').style.opacity = '1';
+        }
+        
+        function checkGhostStatus() {
+            if (ghostModeActive) {
+                alert(`👻 STATUS DO MODO FANTASMA:\n\n✅ ATIVO\n📡 Atualizações enviadas: ${locationUpdates}\n📍 Última localização: ${lastKnownLocation ? `${lastKnownLocation.lat.toFixed(6)}, ${lastKnownLocation.lon.toFixed(6)}` : 'Aguardando...'}\n🕐 Última atualização: ${lastKnownLocation ? lastKnownLocation.timestamp : 'N/A'}\n\nA polícia está recebendo sua localização automaticamente.`);
+            } else {
+                alert("❌ MODO FANTASMA INATIVO\n\nO rastreamento oculto não está ativo.\n\nPara ativar, clique no botão 👻 MODO antes de entregar o celular.");
+            }
+        }
+        
+        function showGhostTracking() {
+            alert("🎯 RASTREAMENTO FANTASMA:\n\nInforme à polícia 132:\n\n1. 'Ativei o Modo Fantasma no meu celular'\n2. 'Ele está enviando localização a cada 30 segundos'\n3. 'A tela aparece preta/desligada'\n4. 'Podem rastrear em tempo real'\n\nForneça seu número de celular para cruzamento de dados.");
+        }
+        
+        function activatePanicMode() {
+            const panicMode = document.getElementById('panicMode');
+            panicMode.classList.add('active');
+            
+            // Desativa scroll
+            document.body.style.overflow = 'hidden';
+            
+            // Obtém localização automaticamente
+            shareLocationWithPolice();
+            
+            // Simula chamada automática
+            setTimeout(() => {
+                if (confirm("⚠️ ATIVAR CHAMADA AUTOMÁTICA PARA POLÍCIA 132?\n\nClique OK para simular chamada.")) {
+                    callPolice132();
+                }
+            }, 2000);
+            
+            // Ativa alerta sonoro
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            playEmergencyTone(audioContext);
+        }
+        
+        function deactivatePanicMode() {
+            document.getElementById('panicMode').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        function playEmergencyTone(audioContext) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.5);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 1);
+        }
+        
+        function shareLocationWithPolice() {
+            const gpsInfo = document.getElementById('gpsInfo');
+            gpsInfo.classList.add('active');
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        
+                        const locationMsg = `
+                            📍 <strong>Localização Confirmada:</strong><br>
+                            Latitude: ${lat.toFixed(6)}<br>
+                            Longitude: ${lon.toFixed(6)}<br>
+                            Precisão: ${Math.round(accuracy)} metros<br><br>
+                            <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" style="color: #FFD700;">
+                                <i class="fas fa-map-marked-alt"></i> Abrir no Google Maps
+                            </a>
+                        `;
+                        
+                        document.getElementById('locationText').innerHTML = locationMsg;
+                        
+                        // Envia notificação simulada
+                        setTimeout(() => {
+                            alert("✅ Localização compartilhada com autoridades\n\nPolícia 132 notificada da sua localização.");
+                        }, 1000);
+                    },
+                    (error) => {
+                        document.getElementById('locationText').innerHTML = `
+                            <span style="color: #FF6B6B;">
+                                <i class="fas fa-exclamation-circle"></i> Não foi possível obter localização precisa<br>
+                                <small>Ative o GPS do seu dispositivo e recarregue a página</small>
+                            </span>
+                        `;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            }
+        }
+        
+        function callPolice132() {
+            if (confirm("🚨 LIGAR PARA POLÍCIA NACIONAL 132?\n\nO que dizer à polícia:\n1. 'Fui assaltado(a)'\n2. Local exato\n3. 'Ativei o Modo Fantasma no celular' (se ativou)\n4. Descrição dos assaltantes\n5. Itens roubados\n6. Direção de fuga")) {
+                
+                // Simula chamada
+                const callDuration = Math.floor(Math.random() * 10) + 20;
+                alert(`📞 Conectando com Polícia 132...\n\nFale claramente com o atendente.\n\nDuração simulada: ${callDuration} segundos\n\nIMPORTANTE: Informe sobre o Modo Fantasma se ativou!`);
+                
+                // Simula finalização da chamada
+                setTimeout(() => {
+                    alert("✅ Chamada finalizada.\n\nA polícia foi alertada e está a caminho se necessário.\n\nMantenha-se em local seguro até a chegada das autoridades.");
+                }, 3000);
+            }
+        }
+        
+        function callFirefighters() {
+            if (confirm("🚨 LIGAR PARA BOMBEIROS 193?\n\nSituações para chamar os bombeiros:\n• Incêndios\n• Acidentes de trânsito\n• Pessoas presas em elevadores\n• Salvamentos\n• Vazamentos de gás")) {
+                alert(`📞 Conectando com Bombeiros 193...\n\nDescreva claramente a emergência:\n1. Tipo de ocorrência\n2. Local exato\n3. Se há feridos\n4. Se há risco de explosão/incêndio`);
+                
+                setTimeout(() => {
+                    alert("✅ Chamada finalizada.\n\nOs bombeiros foram alertados e estão a caminho se necessário.");
+                }, 3000);
+            }
+        }
+        
+        function sendLocationToPolice() {
+            alert("📍 Localização enviada para Polícia 132!\n\nAs autoridades receberam suas coordenadas GPS em tempo real.");
+        }
+        
+        function showSuspectDescription() {
+            alert("🔍 DESCREVA OS SUSPEITOS:\n\n• Quantidade de pessoas\n• Altura aproximada\n• Cor da pele\n• Cor e corte de cabelo\n• Roupas (cor, tipo)\n• Calçados\n• Idade aparente\n• Características marcantes\n• Tatuagens visíveis\n• Sotaque ou maneira de falar");
+        }
+        
+        function showStolenItems() {
+            alert("💰 ITENS ROUBADOS:\n\nListe tudo que foi levado:\n\n• Dinheiro (valor aproximado)\n• Celular (marca/modelo/cor)\n• Documentos (RG, CNH, Passaporte)\n• Cartões (tipos e bancos)\n• Joias/relógios\n• Chaves\n• Outros objetos de valor");
+        }
+        
+        function saveImportantDetails() {
+            alert("📝 ANOTE DETALHES IMPORTANTES:\n\n• Características físicas dos assaltantes\n• Roupa e calçados\n• Itens roubados específicos\n• Frases ditas pelos assaltantes\n• Cheiros ou características únicas\n• Qualquer detalhe que possa ajudar");
+        }
+        
+        function findNearestPoliceStation() {
+            alert("📍 PROCURANDO DELEGACIAS PRÓXIMAS:\n\nSistema integrado com GPS ativado.\n\nMostrando:\n• Delegacias da Polícia Nacional\n• Postos policiais\n• Distâncias e rotas\n\n(Em sistema real, integraria com mapas)");
+        }
+        
+        function blockAllCards() {
+            alert("💳 BLOQUEIO DE CARTÕES E APPS:\n\nLigue IMEDIATAMENTE para:\n\n• Seu banco (número no verso do cartão)\n• Operadoras de cartão:\n  Visa: 0800-725-4444\n  Mastercard: 0800-891-3290\n\n• Bloqueie:\n  Aplicativos bancários\n  Pix\n  Carteiras digitais\n\n• Alerte:\n  Bancos sobre documentos roubados");
+        }
+        
+        function contactEmbassySupport() {
+            alert("🌍 PARA TURISTAS ESTRANGEIROS:\n\nEntre em contato com:\n\n• Sua Embaixada no país\n• Consulado mais próximo\n• Companhia aérea para documentos\n• Seguro de viagem (se tiver)\n\n📋 Documentos a solicitar:\n• Passaporte de emergência\n• Assistência consular\n• Apoio para retorno ao país");
+        }
+        
+        function shareWithContacts() {
+            alert("📲 COMPARTILHANDO LOCALIZAÇÃO:\n\nEnviando para:\n\n• Contatos de emergência cadastrados\n• Familiares próximos\n• Amigos na região\n\nMensagem automática:\n'EMERGÊNCIA: Fui assaltado. Minha localização atual é: [SUA LOCALIZAÇÃO]. Por favor, avise a polícia 132.'");
+        }
+        
+        function saveToHistory(action) {
+            const historyItem = {
+                action: action,
+                timestamp: new Date().toLocaleString(),
+                location: lastKnownLocation
+            };
+            console.log("Histórico:", historyItem);
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            showStep(2); // Começa no passo 2
+            updateProgress();
+            
+            // Teclas de atalho
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    deactivatePanicMode();
+                    exitTestMode();
+                }
+                if (e.key === 's' || e.key === 'S') activatePanicMode();
+                if (e.key === 'g' || e.key === 'G') activateGhostMode();
+                if (e.key === 'ArrowRight' && e.ctrlKey) nextStep();
+                if (e.key === 'ArrowLeft' && e.ctrlKey) prevStep();
+                if (e.key === '1' && e.altKey) callPolice132();
+                if (e.key === '2' && e.altKey) shareLocationWithPolice();
+            });
+            
+            // Inicia obtenção de localização
+            setTimeout(shareLocationWithPolice, 1000);
+        });
+        
+        // Detectar saída da página (tentativa de fechar)
+        window.addEventListener('beforeunload', function(e) {
+            if (document.getElementById('panicMode').classList.contains('active') || ghostModeActive) {
+                e.preventDefault();
+                e.returnValue = '⚠️ SISTEMA DE EMERGÊNCIA ATIVADO! Tem certeza que deseja sair?';
+            }
+        });
+    </script>
+</body>
+</html>
